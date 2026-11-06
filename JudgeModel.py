@@ -1,7 +1,7 @@
 import json
 
 from RubricTemplate import RUBRIC
-# import ollama  # pip install ollama  (talks to your local `ollama serve`)
+from Helpers import RunResult
 import OllamaAPI  # kept in case you still use it elsewhere; not used below
 
 # ---------------------------------------------------------------------------
@@ -10,7 +10,7 @@ import OllamaAPI  # kept in case you still use it elsewhere; not used below
 # rubric. Keeping the two models different matters: a model grading its
 # own output tends to be biased toward itself.
 # ---------------------------------------------------------------------------
-def build_judge_prompt(result: Helpers.RunResult) -> tuple[str, str]:
+def build_judge_prompt(result: RunResult) -> tuple[str, str]:
     rubric_text = "\n".join(
         f"- {name} (1-5): {spec['description']}" for name, spec in RUBRIC.items()
     )
@@ -33,7 +33,7 @@ def build_judge_prompt(result: Helpers.RunResult) -> tuple[str, str]:
     return system_prompt, user_prompt
 
 
-def score_llm_judge(result: Helpers.RunResult, judge_model: str) -> dict:
+def score_llm_judge(result: RunResult, judge_model: str) -> dict:
     system_prompt, user_prompt = build_judge_prompt(result)
     raw = OllamaAPI.ask_ollama(judge_model, system_prompt, user_prompt).strip()
     raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
